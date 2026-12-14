@@ -1,0 +1,5 @@
+interface:
+  display_name: "Boss-Sim · 像素办公室"
+  short_description: "在右侧像素办公室里只读查看当前对话的主 Agent 和子 Agent"
+policy:
+  allow_implicit_invocation: false
