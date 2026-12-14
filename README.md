@@ -1,32 +1,65 @@
 # Boss-Sim 像素办公室
 
-在 macOS 的 Codex 右侧打开一个像素办公室，旁观当前聊天里的主 Agent 和子 Agent。继续在聊天里发指令，办公室只负责显示。
+Boss-Sim 是一款本地 Codex 技能。它把当前聊天里的主 Agent 和子 Agent 带进右侧的像素办公室。看一眼桌前的铭牌，就知道谁在做什么。点开工位，还能查看任务、最近进展和交付结果。
 
-- 单列四席，主管常驻首席。子 Agent 到岗后固定在自己的工位，完成后离开，空位熄屏。超过三名子 Agent 时，可在「记录」查看全部成员。
-- 铭牌显示姓名和最近活动。点击工位查看任务、公开进展和简要结果，点击「记录」回看交付。
-- 日系暖阳、现代工作室、赛博夜景三种主题。人物有入座、打字、眨眼和全身离场动作，支持系统的「减少动态效果」。
+指令照常在聊天里发。办公室只读观察，不改变 Agent 的分工。
 
 ## 安装与调用
 
-需要 macOS、Python 3.9 或更高版本，以及能读取本机会话记录的 Codex。运行只用 Python 标准库和浏览器内置功能。
+需要 macOS、Codex 桌面应用、Python 3.9 或更高版本，以及可读取的本机会话记录。运行时只用 Python 标准库和浏览器内置功能。
 
-在仓库根目录运行以下命令。如果同名路径已存在，先核对它指向的项目。
+**1. 复制这句话发给 Codex，安装技能。** 只需安装一次。
+
+```text
+请用 $skill-installer 安装 https://github.com/Pvpproof/Boss-Sim/tree/main/boss-sim 并指定 --dest "$HOME/.agents/skills"。
+```
+
+请保留 `--dest` 参数。技能从 `~/.agents/skills/boss-sim/` 启动，安装器默认使用另一个目录。
+
+**2. 在想查看的聊天里发送下面的指令。** 安装完成后，下一轮对话就可以调用。如果技能列表尚未刷新，请重启 Codex，再打开目标聊天。
+
+```text
+$boss-sim
+```
+
+办公室只在显式调用时打开。若右侧面板没有自动打开，点击 Codex 返回的本地链接即可。
+
+<details>
+<summary>手动安装（可选）</summary>
+
+[下载并解压仓库](https://github.com/Pvpproof/Boss-Sim/archive/refs/heads/main.zip)，在包含 `README.md` 的仓库根目录运行以下命令。
 
 ```sh
 mkdir -p "$HOME/.agents/skills"
 if [ ! -e "$HOME/.agents/skills/boss-sim" ] && [ ! -L "$HOME/.agents/skills/boss-sim" ]; then
   ln -s "$PWD/boss-sim" "$HOME/.agents/skills/boss-sim"
+else
+  echo "已有同名技能，已跳过。请核对 ~/.agents/skills/boss-sim 的位置。"
 fi
 ```
 
-保留仓库目录。在要查看的 Codex 聊天里显式输入 `$boss-sim`。如果技能列表尚未刷新，重新打开 Codex。右侧面板无法自动打开时，点击返回的本地链接。
+手动安装会创建符号链接，请保留仓库目录并避免移动它。安装后按上面的第二步调用。
+
+</details>
+
+## 三种办公室主题
+
+在左上角切换主题。下图使用同一组示例姓名和任务，点击图片可查看原图。
+
+| 日系暖阳 | 现代工作室 | 赛博夜景 |
+| :---: | :---: | :---: |
+| [![日系暖阳，樱花窗景与四个木质工位](docs/images/warm.webp)](docs/images/warm.webp) | [![现代工作室，城市天际线与四个浅色工位](docs/images/studio.webp)](docs/images/studio.webp) | [![赛博夜景，雨夜霓虹与四个发光工位](docs/images/night.webp)](docs/images/night.webp) |
+
+- **四个固定工位**　主管常驻第一席。子 Agent 入座后位置固定，离开后原位熄屏。没有子 Agent 时，其余三席保持空闲。
+- **工作记录**　点击右上角「记录」查看全部子 Agent，包括已经离场的成员。即使有超过三名子 Agent 同时工作，也能在这里看到未入座的成员。
+- **像素动画**　角色会走到桌前坐下、打字、眨眼，交付后起身离开。支持系统的「减少动态效果」。
 
 ## 本地运行
 
-在提供了 `CODEX_THREAD_ID` 的 Codex 终端中执行以下命令。重复执行会复用当前聊天的服务并输出完整链接。
+也可以在提供了 `CODEX_THREAD_ID` 的 Codex 终端中直接启动。重复执行会复用当前聊天的服务并输出完整链接。
 
 ```sh
-python3 -B boss-sim/scripts/serve.py
+python3 -B "$HOME/.agents/skills/boss-sim/scripts/serve.py"
 ```
 
 在普通终端中，可在命令末尾加 `--thread <当前聊天的 UUID>` 明确指定会话。缺少标识时脚本会停止，不会自行选择最近的聊天。用 `--restart` 原址重启运行中的服务，或用 `--stop` 停止该会话的服务。关闭标签页后停止轮询，本机服务会保留到手动停止或系统退出。
